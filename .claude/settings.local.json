@@ -10,7 +10,9 @@
       "Bash(node -e \"try{require\\('react-qr-code'\\); console.log\\('OK'\\)}catch\\(e\\){console.log\\('MISSING'\\)}\")",
       "Bash(node -e ' *)",
       "Bash(pg_isready)",
-      "Bash(tasklist)"
+      "Bash(tasklist)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)"
     ]
   }
 }

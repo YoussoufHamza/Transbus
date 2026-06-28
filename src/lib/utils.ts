@@ -5,8 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(amount: number, currency = "DZD"): string {
-  return new Intl.NumberFormat("fr-DZ", {
+export function formatPrice(amount: number, currency = "XAF"): string {
+  return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
@@ -14,11 +14,24 @@ export function formatPrice(amount: number, currency = "DZD"): string {
 }
 
 export function formatDate(date: Date | string, options?: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("fr-DZ", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    ...options,
-  }).format(new Date(date));
+  // Cannot mix dateStyle/timeStyle with individual component options (weekday, day, month…)
+  const hasComponents =
+    options &&
+    ("weekday" in options ||
+      "day" in options ||
+      "month" in options ||
+      "year" in options ||
+      "hour" in options ||
+      "minute" in options ||
+      "second" in options);
+
+  const defaults: Intl.DateTimeFormatOptions = hasComponents
+    ? {}
+    : { dateStyle: "medium", timeStyle: "short" };
+
+  return new Intl.DateTimeFormat("fr-FR", { ...defaults, ...options }).format(
+    new Date(date)
+  );
 }
 
 export function formatDuration(minutes: number): string {

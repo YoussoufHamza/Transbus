@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
+import { ROLE_DASHBOARDS } from "./constants";
 
 /** Retourne la session courante (null si non connecté). */
 export async function getSession() {
@@ -19,13 +20,8 @@ export async function requireRole(allowed: Role | Role[]) {
   const session = await requireAuth();
   const roles = Array.isArray(allowed) ? allowed : [allowed];
   if (!roles.includes(session.user.role as Role)) {
-    const dashboards: Record<string, string> = {
-      ADMIN: "/admin/dashboard",
-      CLIENT: "/client/dashboard",
-      AGENT: "/agent/dashboard",
-      DRIVER: "/driver/dashboard",
-    };
-    redirect(dashboards[session.user.role] ?? "/");
+    const dash = ROLE_DASHBOARDS[session.user.role] ?? "/";
+    redirect(dash);
   }
   return session;
 }
@@ -38,11 +34,5 @@ export async function getCurrentUser() {
 
 /** Retourne le dashboard adapté au rôle. */
 export function getDashboardForRole(role: string): string {
-  const map: Record<string, string> = {
-    ADMIN: "/admin/dashboard",
-    CLIENT: "/client/dashboard",
-    AGENT: "/agent/dashboard",
-    DRIVER: "/driver/dashboard",
-  };
-  return map[role] ?? "/";
+  return ROLE_DASHBOARDS[role] ?? "/";
 }

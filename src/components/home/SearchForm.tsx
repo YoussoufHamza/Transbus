@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Calendar, Users, Search, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ALGERIAN_WILAYAS } from "@/lib/constants";
+import { CITIES_TD_CM } from "@/lib/constants";
 
 export function SearchForm() {
   const router = useRouter();
@@ -44,7 +44,7 @@ export function SearchForm() {
               className="input-field pl-9 cursor-pointer"
             >
               <option value="" disabled>Ville de départ</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w} disabled={w === destination}>
                   {w}
                 </option>
@@ -70,7 +70,7 @@ export function SearchForm() {
               className="input-field pl-9 cursor-pointer"
             >
               <option value="" disabled>Ville d'arrivée</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w} disabled={w === origin}>
                   {w}
                 </option>

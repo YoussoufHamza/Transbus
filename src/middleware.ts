@@ -5,17 +5,21 @@ import { NextResponse } from "next/server";
 const { auth } = NextAuth(authConfig);
 
 const ROLE_DASHBOARDS: Record<string, string> = {
-  ADMIN: "/admin/dashboard",
-  CLIENT: "/client/dashboard",
-  AGENT: "/agent/dashboard",
-  DRIVER: "/driver/dashboard",
+  ADMIN:      "/admin/dashboard",
+  CLIENT:     "/client/dashboard",
+  AGENT:      "/agent/dashboard",
+  DRIVER:     "/driver/dashboard",
+  SECRETAIRE: "/secretaire/dashboard",
+  CONTROLEUR: "/controleur/dashboard",
 };
 
 const PROTECTED_ROUTES: Array<{ prefix: string; roles: string[] }> = [
-  { prefix: "/admin", roles: ["ADMIN"] },
-  { prefix: "/client", roles: ["CLIENT"] },
-  { prefix: "/agent", roles: ["AGENT"] },
-  { prefix: "/driver", roles: ["DRIVER"] },
+  { prefix: "/admin",      roles: ["ADMIN"] },
+  { prefix: "/client",     roles: ["CLIENT"] },
+  { prefix: "/agent",      roles: ["AGENT"] },
+  { prefix: "/driver",     roles: ["DRIVER"] },
+  { prefix: "/secretaire", roles: ["SECRETAIRE"] },
+  { prefix: "/controleur", roles: ["CONTROLEUR"] },
 ];
 
 export default auth((req) => {

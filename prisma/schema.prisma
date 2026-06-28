@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ─── Enums ───────────────────────────────────────────────────────────────────
@@ -14,6 +15,8 @@ enum Role {
   CLIENT
   DRIVER
   AGENT
+  SECRETAIRE
+  CONTROLEUR
 }
 
 enum BusStatus {
@@ -52,12 +55,19 @@ enum TicketStatus {
   REFUNDED
 }
 
+enum ColisStatus {
+  ENREGISTRE
+  EN_TRANSIT
+  ARRIVE
+  LIVRE
+  ANNULE
+}
+
 enum PaymentMethod {
   CASH
-  CARD
-  CCP
-  BARIDIMOB
+  MOBILE_MONEY
   BANK_TRANSFER
+  CARD
 }
 
 enum PaymentStatus {
@@ -108,6 +118,7 @@ model User {
   driverProfile   DriverProfile?
   reservations    Reservation[]    @relation("UserReservations")
   agentBookings   Reservation[]    @relation("AgentBookings")
+  colisEnregistres Colis[]         @relation("ColisEnregistresPar")
   notifications   Notification[]
   actionHistories ActionHistory[]
 
@@ -116,30 +127,30 @@ model User {
 }
 
 model ClientProfile {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  nationalId      String?  @unique
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nationalId      String?   @unique
   dateOfBirth     DateTime?
   address         String?
-  loyaltyPoints   Int      @default(0)
-  totalTrips      Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  loyaltyPoints   Int       @default(0)
+  totalTrips      Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 model DriverProfile {
-  id             String   @id @default(cuid())
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  licenseNumber  String   @unique
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenseNumber  String    @unique
   licenseExpiry  DateTime?
-  experience     Int      @default(0)
-  isAvailable    Boolean  @default(true)
-  rating         Float    @default(0)
-  totalTrips     Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  experience     Int       @default(0)
+  isAvailable    Boolean   @default(true)
+  rating         Float     @default(0)
+  totalTrips     Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   trips Trip[]
 
@@ -200,23 +211,24 @@ model Route {
 }
 
 model Trip {
-  id            String     @id @default(cuid())
-  routeId       String
-  route         Route      @relation(fields: [routeId], references: [id])
-  busId         String
-  bus           Bus        @relation(fields: [busId], references: [id])
+  id              String     @id @default(cuid())
+  routeId         String
+  route           Route      @relation(fields: [routeId], references: [id])
+  busId           String
+  bus             Bus        @relation(fields: [busId], references: [id])
   driverProfileId String?
-  driverProfile DriverProfile? @relation(fields: [driverProfileId], references: [id])
-  departureTime DateTime
-  arrivalTime   DateTime?
-  price         Float
-  discountPrice Float?
-  status        TripStatus @default(SCHEDULED)
-  notes         String?
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  driverProfile   DriverProfile? @relation(fields: [driverProfileId], references: [id])
+  departureTime   DateTime
+  arrivalTime     DateTime?
+  price           Float
+  discountPrice   Float?
+  status          TripStatus @default(SCHEDULED)
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   reservations Reservation[]
+  colis        Colis[]
 
   @@index([routeId])
   @@index([busId])
@@ -267,6 +279,44 @@ model Ticket {
   @@index([ticketNumber])
   @@index([qrCode])
   @@index([status])
+}
+
+model Colis {
+  id                String     @id @default(cuid())
+  tripId            String
+  trip              Trip       @relation(fields: [tripId], references: [id])
+  enregistreParId   String
+  enregistrePar     User       @relation("ColisEnregistresPar", fields: [enregistreParId], references: [id])
+  expediteurNom     String
+  expediteurPhone   String?
+  destinataireNom   String
+  destinatairePhone String?
+  description       String?
+  poids             Float?
+  prix              Float
+  status            ColisStatus @default(ENREGISTRE)
+  qrCode            String     @unique
+  codeTracking      String     @unique
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  payment ColisPayment?
+
+  @@index([tripId])
+  @@index([status])
+  @@index([codeTracking])
+}
+
+model ColisPayment {
+  id        String        @id @default(cuid())
+  colisId   String        @unique
+  colis     Colis         @relation(fields: [colisId], references: [id], onDelete: Cascade)
+  amount    Float
+  method    PaymentMethod @default(CASH)
+  status    PaymentStatus @default(COMPLETED)
+  paidAt    DateTime      @default(now())
+  reference String?
 }
 
 model Payment {

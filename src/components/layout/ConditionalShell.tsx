@@ -5,7 +5,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
 // Ces préfixes reçoivent leur propre chrome (sidebar admin, etc.)
-const HIDE_SHELL = ["/admin", "/client", "/agent", "/driver", "/auth"];
+const HIDE_SHELL = ["/admin", "/client", "/agent", "/driver", "/auth", "/secretaire", "/controleur"];
 
 export function ConditionalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -26,7 +26,13 @@ export default async function DriverTripDetailPage({ params }: { params: { id: s
   await requireRole("DRIVER");
 
   const result = await getMyTripWithPassengers(params.id);
-  if (!result.success) notFound();
+  if (!result.success) {
+    if (result.error === "Non authentifié." || result.error === "Profil chauffeur introuvable.") {
+      redirect("/auth/signin");
+    }
+    notFound();
+  }
+  if (!result.data) notFound();
 
   const trip = result.data;
   const dep = new Date(trip.departureTime);

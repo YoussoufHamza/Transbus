@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth-helpers";
 import { getPublicTrips } from "@/actions/trip.actions";
 import { formatDate, formatPrice, formatDuration } from "@/lib/utils";
-import { ALGERIAN_WILAYAS } from "@/lib/constants";
+import { CITIES_TD_CM } from "@/lib/constants";
 import { MapPin, Clock, Bus, Users, ArrowRight, Search, ChevronRight } from "lucide-react";
 import type { PublicTrip } from "@/actions/trip.actions";
 
@@ -41,7 +41,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
             <label className="mb-1.5 block text-xs font-semibold text-gray-600">Ville de départ</label>
             <select name="origin" defaultValue={origin} className="input-field" required>
               <option value="">— Choisir —</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
             </select>
@@ -50,7 +50,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
             <label className="mb-1.5 block text-xs font-semibold text-gray-600">Ville d'arrivée</label>
             <select name="destination" defaultValue={destination} className="input-field" required>
               <option value="">— Choisir —</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
             </select>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Save, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { createRoute, updateRoute } from "@/actions/route.actions";
-import { ALGERIAN_WILAYAS } from "@/lib/constants";
+import { CITIES_TD_CM } from "@/lib/constants";
 import type { Route } from "@prisma/client";
 
 interface Props {
@@ -93,7 +93,7 @@ export function RouteForm({ route }: Props) {
               className="input-field cursor-pointer"
             >
               <option value="" disabled>Sélectionner...</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
             </select>
@@ -110,7 +110,7 @@ export function RouteForm({ route }: Props) {
               className="input-field cursor-pointer"
             >
               <option value="" disabled>Sélectionner...</option>
-              {ALGERIAN_WILAYAS.map((w) => (
+              {CITIES_TD_CM.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
             </select>

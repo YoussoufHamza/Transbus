@@ -76,7 +76,7 @@ function fmtTime(date: Date | string) {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-400">
