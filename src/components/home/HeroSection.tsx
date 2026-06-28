@@ -31,7 +31,7 @@ export function HeroSection() {
           <h1 className="mb-6 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
             Voyagez partout
             <br />
-            <span className="text-accent-400">en Algérie</span>
+            <span className="text-accent-400">en Tchad</span>
             <br />
             en toute sérénité
           </h1>
@@ -57,7 +57,7 @@ export function HeroSection() {
           {/* Stats */}
           <div className="mb-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { value: "48", label: "Wilayas desservies" },
+              { value: "20+", label: "Villes desservies" },
               { value: "200+", label: "Départs par jour" },
               { value: "50K+", label: "Clients satisfaits" },
               { value: "99%", label: "Ponctualité" },

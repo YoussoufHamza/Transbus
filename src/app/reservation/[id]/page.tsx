@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   CheckCircle2, MapPin, Clock, Bus, User, Calendar,
-  ArrowLeft, Home, Ticket, QrCode, ArrowRight,
+  ArrowLeft, Home, Ticket, QrCode, ArrowRight, Banknote, Smartphone, AlertTriangle, XCircle,
 } from "lucide-react";
 import { auth } from "@/auth";
 import { getMyReservation } from "@/actions/reservation.actions";
@@ -22,7 +22,7 @@ const CLASS_LABELS: Record<string, { label: string; color: string; bg: string; b
 };
 
 function formatTime(date: Date | string) {
-  return new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(new Date(date));
+  return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(date));
 }
 
 // ─── Page ────────────────────────────────────────────────────────────────────
@@ -37,7 +37,9 @@ export default async function ReservationConfirmationPage({ params }: { params: 
   if (!result.success || !result.data) notFound();
 
   const reservation = result.data;
-  const { trip, seat, ticket } = reservation;
+  const { trip, seat, ticket, payment } = reservation;
+  const isPending = reservation.status === "PENDING";
+  const isCancelled = reservation.status === "CANCELLED";
 
   const seatCls = CLASS_LABELS[seat.seatClass] ?? CLASS_LABELS.STANDARD;
   const duration = trip.arrivalTime
@@ -56,28 +58,60 @@ export default async function ReservationConfirmationPage({ params }: { params: 
           Retour aux voyages
         </Link>
 
-        {/* En-tête succès */}
+        {/* En-tête */}
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-500 shadow-lg shadow-green-500/30">
-            <CheckCircle2 className="h-10 w-10 text-white" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-white">Réservation confirmée !</h1>
-          <p className="mt-1 text-sm text-white/60">
-            Votre place est réservée. Bon voyage, {reservation.passengerName.split(" ")[0]} !
-          </p>
+          {isCancelled ? (
+            <>
+              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-500 shadow-lg shadow-red-500/30">
+                <XCircle className="h-10 w-10 text-white" />
+              </div>
+              <h1 className="text-2xl font-extrabold text-white">Paiement annulé</h1>
+              <p className="mt-1 text-sm text-white/60">
+                Le paiement n'a pas abouti. Votre place a été libérée.
+              </p>
+            </>
+          ) : isPending ? (
+            <>
+              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-amber-500 shadow-lg shadow-amber-500/30">
+                <AlertTriangle className="h-10 w-10 text-white" />
+              </div>
+              <h1 className="text-2xl font-extrabold text-white">Place réservée — En attente</h1>
+              <p className="mt-1 text-sm text-white/60">
+                {payment?.method === "MOBILE_MONEY"
+                  ? "Votre paiement Mobile Money est en cours de traitement."
+                  : `Venez payer à l'agence dans les 2 heures, ${reservation.passengerName.split(" ")[0]}.`}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-500 shadow-lg shadow-green-500/30">
+                <CheckCircle2 className="h-10 w-10 text-white" />
+              </div>
+              <h1 className="text-2xl font-extrabold text-white">Réservation confirmée !</h1>
+              <p className="mt-1 text-sm text-white/60">
+                Votre place est réservée. Bon voyage, {reservation.passengerName.split(" ")[0]} !
+              </p>
+            </>
+          )}
         </div>
 
         {/* Ticket */}
         <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
-          {/* Bande supérieure verte */}
-          <div className="flex items-center gap-3 bg-green-500 px-6 py-4">
-            <Ticket className="h-5 w-5 text-white" />
+          {/* Bande supérieure */}
+          <div className={`flex items-center gap-3 px-6 py-4 ${isPending ? "bg-amber-500" : "bg-green-500"}`}>
+            {isPending
+              ? (payment?.method === "MOBILE_MONEY"
+                  ? <Smartphone className="h-5 w-5 text-white" />
+                  : <Banknote className="h-5 w-5 text-white" />)
+              : <Ticket className="h-5 w-5 text-white" />}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
-                Abou Hamama Trans · Billet électronique
+                TransBus · {isPending
+                  ? (payment?.method === "MOBILE_MONEY" ? "Vérification Mobile Money" : "Paiement à l'agence")
+                  : "Billet électronique"}
               </p>
               <p className="text-sm font-extrabold text-white">
-                {ticket ? ticket.ticketNumber : "—"}
+                {ticket ? ticket.ticketNumber : (isPending ? "En attente de confirmation" : "—")}
               </p>
             </div>
           </div>
@@ -197,6 +231,56 @@ export default async function ReservationConfirmationPage({ params }: { params: 
                 <p className="text-xl font-extrabold text-gray-900">{formatPrice(reservation.totalPrice)}</p>
               </div>
             </div>
+
+            {/* Instructions paiement si PENDING */}
+            {isPending && (
+              <div className={`rounded-2xl border-2 p-4 ${
+                payment?.method === "MOBILE_MONEY"
+                  ? "border-orange-200 bg-orange-50"
+                  : "border-amber-200 bg-amber-50"
+              }`}>
+                {payment?.method === "MOBILE_MONEY" ? (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 font-bold text-orange-800 text-sm">
+                      <Smartphone className="h-4 w-4 shrink-0" />
+                      Paiement Mobile Money en cours de traitement
+                    </p>
+                    <p className="text-xs text-orange-600">
+                      Votre ticket sera émis automatiquement dès que FedaPay confirme le paiement.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 font-bold text-amber-800 text-sm">
+                      <Banknote className="h-4 w-4 shrink-0" />
+                      Venez payer {formatPrice(reservation.totalPrice)} en espèces
+                    </p>
+                    <p className="text-xs text-amber-700">
+                      Gare Routière TransBus, N'Djamena · Ouvert 6h–21h
+                    </p>
+                    {reservation.expiresAt && (
+                      <p className="text-xs text-amber-600 font-semibold">
+                        ⏱ Place bloquée jusqu'à{" "}
+                        {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(reservation.expiresAt))}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Paiement annulé */}
+            {isCancelled && (
+              <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-4">
+                <p className="flex items-center gap-2 font-bold text-red-800 text-sm">
+                  <XCircle className="h-4 w-4 shrink-0" />
+                  Paiement refusé ou annulé
+                </p>
+                <p className="mt-1 text-xs text-red-600">
+                  Le paiement FedaPay n'a pas abouti. Votre place a été libérée. Vous pouvez recommencer.
+                </p>
+              </div>
+            )}
 
             {/* QR code / numéro de billet */}
             {ticket && (

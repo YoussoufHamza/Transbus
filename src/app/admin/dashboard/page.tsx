@@ -184,7 +184,7 @@ export default async function AdminDashboardPage() {
             Tableau de bord
           </h1>
           <p className="mt-0.5 text-sm text-gray-500">
-            {new Intl.DateTimeFormat("fr-DZ", {
+            {new Intl.DateTimeFormat("fr-FR", {
               weekday: "long",
               day: "numeric",
               month: "long",
@@ -224,7 +224,7 @@ export default async function AdminDashboardPage() {
         <KpiCard
           icon={Ticket}
           label="Tickets vendus"
-          value={kpi.ticketCount.toLocaleString("fr-DZ")}
+          value={kpi.ticketCount.toLocaleString("fr-FR")}
           sub="Émis et validés"
           color="violet"
         />
@@ -413,10 +413,10 @@ export default async function AdminDashboardPage() {
                   >
                     <div className="shrink-0 text-center w-12">
                       <p className="text-base font-extrabold text-gray-900 tabular-nums leading-none">
-                        {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+                        {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
                       </p>
                       <p className="text-[9px] text-gray-400">
-                        {new Intl.DateTimeFormat("fr-DZ", { day: "2-digit", month: "short" }).format(dep)}
+                        {new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short" }).format(dep)}
                       </p>
                     </div>
 

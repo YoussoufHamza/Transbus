@@ -92,7 +92,7 @@ function CtaSection() {
           </h2>
           <p className="mb-8 text-base text-white/70 sm:text-lg">
             Rejoignez des milliers de voyageurs qui font confiance à ABOU HAMAMA TRANS
-            pour leurs déplacements à travers l'Algérie.
+            pour leurs déplacements à travers l'Tchad.
           </p>
 
           <ul className="mb-10 flex flex-wrap justify-center gap-4 text-sm text-white/80">

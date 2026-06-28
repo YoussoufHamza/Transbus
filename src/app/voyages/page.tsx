@@ -7,7 +7,7 @@ import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: `Rechercher un voyage — ${APP_NAME}`,
-  description: "Trouvez votre prochain trajet de bus parmi nos destinations en Algérie.",
+  description: "Trouvez votre prochain trajet de bus parmi nos destinations en Tchad.",
 };
 
 interface Props {
@@ -44,7 +44,7 @@ export default async function VoyagesPage({ searchParams }: Props) {
             </h1>
             {hasSearch && date && (
               <p className="mt-1 text-sm text-white/60">
-                {new Intl.DateTimeFormat("fr-DZ", {
+                {new Intl.DateTimeFormat("fr-FR", {
                   weekday: "long", day: "numeric", month: "long", year: "numeric",
                 }).format(new Date(date))}
               </p>
@@ -144,7 +144,7 @@ function NoResults({
   destination: string;
   date: string;
 }) {
-  const formattedDate = new Intl.DateTimeFormat("fr-DZ", {
+  const formattedDate = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long", day: "numeric", month: "long",
   }).format(new Date(date));
 
@@ -191,10 +191,10 @@ function NoResults({
 }
 
 const POPULAR_ROUTES = [
-  { origin: "Alger", destination: "Oran" },
-  { origin: "Alger", destination: "Constantine" },
-  { origin: "Alger", destination: "Annaba" },
-  { origin: "Oran", destination: "Alger" },
-  { origin: "Constantine", destination: "Alger" },
-  { origin: "Sétif", destination: "Alger" },
+  { origin: "N'Djamena", destination: "Abéché" },
+  { origin: "N'Djamena", destination: "Moundou" },
+  { origin: "N'Djamena", destination: "Sarh" },
+  { origin: "Moundou", destination: "Douala" },
+  { origin: "N'Djamena", destination: "Maroua" },
+  { origin: "Douala", destination: "Yaoundé" },
 ];

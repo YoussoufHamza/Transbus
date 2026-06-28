@@ -29,12 +29,12 @@ export default function SignInPage({ searchParams }: Props) {
             "Votre voyage commence ici.<br />
             Réservez en quelques clics."
           </blockquote>
-          <p className="mt-4 text-sm text-white/50">Transport voyageurs — Algérie</p>
+          <p className="mt-4 text-sm text-white/50">Transport voyageurs — Tchad</p>
         </div>
 
         <div className="grid grid-cols-3 gap-4">
           {[
-            { value: "48", label: "Wilayas" },
+            { value: "20+", label: "Villes desservies" },
             { value: "200+", label: "Départs/jour" },
             { value: "50K+", label: "Clients" },
           ].map(({ value, label }) => (

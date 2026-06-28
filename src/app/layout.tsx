@@ -16,7 +16,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: APP_DESCRIPTION,
-  keywords: ["bus", "ticket", "réservation", "Algérie", "transport", "voyage"],
+  keywords: ["bus", "ticket", "réservation", "Tchad", "transport", "voyage"],
   authors: [{ name: APP_NAME }],
   openGraph: {
     type: "website",

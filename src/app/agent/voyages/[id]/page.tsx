@@ -100,9 +100,9 @@ export default async function AgentTripDetailPage({ params }: { params: { id: st
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Horaires</p>
               <p className="font-bold text-gray-900">
-                {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+                {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
                 {arr && (
-                  <> → {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(arr)}</>
+                  <> → {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(arr)}</>
                 )}
               </p>
               {durationMins && (

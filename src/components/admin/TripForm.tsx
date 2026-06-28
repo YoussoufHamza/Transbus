@@ -273,7 +273,7 @@ export function TripForm({ routes, buses, drivers, trip }: Props) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                Prix du ticket (DZD) <span className="text-red-500">*</span>
+                Prix du ticket (FCFA) <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -289,7 +289,7 @@ export function TripForm({ routes, buses, drivers, trip }: Props) {
                   className="input-field pr-14"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-medium">
-                  DZD
+                  FCFA
                 </span>
               </div>
               {price && Number(price) > 0 && (
@@ -299,7 +299,7 @@ export function TripForm({ routes, buses, drivers, trip }: Props) {
 
             <div className="space-y-1.5">
               <label htmlFor="discountPrice" className="block text-sm font-medium text-gray-700">
-                Prix réduit (DZD)
+                Prix réduit (FCFA)
                 <span className="ml-1.5 text-xs text-gray-400">(optionnel)</span>
               </label>
               <div className="relative">
@@ -315,7 +315,7 @@ export function TripForm({ routes, buses, drivers, trip }: Props) {
                   className="input-field pr-14"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-medium">
-                  DZD
+                  FCFA
                 </span>
               </div>
               {discountPrice && Number(discountPrice) > 0 && (

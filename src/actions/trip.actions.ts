@@ -505,7 +505,7 @@ export async function createTrip(formData: FormData): Promise<ApiResponse<Trip>>
   if (busConflict) {
     return {
       success: false,
-      error: `Conflit bus : déjà affecté le ${new Date(busConflict.departureTime).toLocaleString("fr-DZ")} — ${busConflict.route.origin} → ${busConflict.route.destination}.`,
+      error: `Conflit bus : déjà affecté le ${new Date(busConflict.departureTime).toLocaleString("fr-FR")} — ${busConflict.route.origin} → ${busConflict.route.destination}.`,
     };
   }
 
@@ -527,7 +527,7 @@ export async function createTrip(formData: FormData): Promise<ApiResponse<Trip>>
     if (driverConflict) {
       return {
         success: false,
-        error: `Conflit chauffeur : déjà affecté le ${new Date(driverConflict.departureTime).toLocaleString("fr-DZ")} — ${driverConflict.route.origin} → ${driverConflict.route.destination}.`,
+        error: `Conflit chauffeur : déjà affecté le ${new Date(driverConflict.departureTime).toLocaleString("fr-FR")} — ${driverConflict.route.origin} → ${driverConflict.route.destination}.`,
       };
     }
   }
@@ -594,7 +594,7 @@ export async function updateTrip(id: string, formData: FormData): Promise<ApiRes
   if (busConflict) {
     return {
       success: false,
-      error: `Conflit bus : déjà affecté le ${new Date(busConflict.departureTime).toLocaleString("fr-DZ")} — ${busConflict.route.origin} → ${busConflict.route.destination}.`,
+      error: `Conflit bus : déjà affecté le ${new Date(busConflict.departureTime).toLocaleString("fr-FR")} — ${busConflict.route.origin} → ${busConflict.route.destination}.`,
     };
   }
 
@@ -615,7 +615,7 @@ export async function updateTrip(id: string, formData: FormData): Promise<ApiRes
     if (driverConflict) {
       return {
         success: false,
-        error: `Conflit chauffeur : déjà affecté le ${new Date(driverConflict.departureTime).toLocaleString("fr-DZ")} — ${driverConflict.route.origin} → ${driverConflict.route.destination}.`,
+        error: `Conflit chauffeur : déjà affecté le ${new Date(driverConflict.departureTime).toLocaleString("fr-FR")} — ${driverConflict.route.origin} → ${driverConflict.route.destination}.`,
       };
     }
   }

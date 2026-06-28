@@ -35,7 +35,7 @@ const AMENITY_INFO: Record<string, { icon: React.ElementType; label: string }> =
 };
 
 function formatTime(date: Date | string) {
-  return new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(new Date(date));
+  return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(date));
 }
 
 // ─── Page ────────────────────────────────────────────────────────────────────

@@ -370,6 +370,179 @@ export async function bookSeat(
   }
 }
 
+// ─── Client checkout with payment method choice ───────────────────────────────
+
+export interface CheckoutInput {
+  tripId: string;
+  seatId: string;
+  passengerName: string;
+  passengerPhone: string;
+  paymentMethod: "CASH" | "MOBILE_MONEY";
+  paymentReference?: string;
+}
+
+export type CheckoutResult = {
+  reservationId: string;
+  paymentMethod: "CASH" | "MOBILE_MONEY";
+  totalPrice: number;
+  passengerName: string;
+  tripOrigin: string;
+  tripDestination: string;
+  departureTime: Date;
+};
+
+export async function checkoutSeat(
+  input: CheckoutInput
+): Promise<ApiResponse<CheckoutResult>> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, error: "Vous devez être connecté pour réserver." };
+  }
+  const userId = session.user.id as string;
+
+  const trip = await db.trip.findUnique({
+    where: { id: input.tripId },
+    select: { status: true, busId: true, price: true, discountPrice: true },
+  });
+  if (!trip) return { success: false, error: "Voyage introuvable." };
+  if (!["SCHEDULED", "BOARDING"].includes(trip.status)) {
+    return { success: false, error: "Ce voyage n'accepte plus de réservations." };
+  }
+
+  const seat = await db.seat.findFirst({
+    where: { id: input.seatId, busId: trip.busId, isActive: true },
+  });
+  if (!seat) return { success: false, error: "Place introuvable ou inactive." };
+
+  try {
+    const result = await db.$transaction(async (tx) => {
+      const seatTaken = await tx.reservation.findFirst({
+        where: { tripId: input.tripId, seatId: input.seatId, status: { in: ["PENDING", "CONFIRMED"] } },
+      });
+      if (seatTaken) throw Object.assign(new Error(), { code: "SEAT_TAKEN" });
+
+      const alreadyBooked = await tx.reservation.findFirst({
+        where: { tripId: input.tripId, userId, status: { in: ["PENDING", "CONFIRMED"] } },
+      });
+      if (alreadyBooked) throw Object.assign(new Error(), { code: "ALREADY_RESERVED" });
+
+      const finalPrice = trip.discountPrice ?? trip.price;
+
+      const reservation = await tx.reservation.create({
+        data: {
+          tripId: input.tripId,
+          seatId: input.seatId,
+          userId,
+          status: "PENDING",
+          passengerName: input.passengerName,
+          passengerPhone: input.passengerPhone || null,
+          totalPrice: finalPrice,
+          expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 heures
+          payment: {
+            create: {
+              amount: finalPrice,
+              method: input.paymentMethod,
+              status: "PENDING",
+              reference: input.paymentReference ?? null,
+            },
+          },
+        },
+        include: {
+          trip: { select: { route: { select: { origin: true, destination: true } }, departureTime: true } },
+        },
+      });
+
+      return {
+        reservationId: reservation.id,
+        paymentMethod: input.paymentMethod,
+        totalPrice: finalPrice,
+        passengerName: input.passengerName,
+        tripOrigin: reservation.trip.route.origin,
+        tripDestination: reservation.trip.route.destination,
+        departureTime: reservation.trip.departureTime,
+      };
+    });
+
+    revalidatePath(`/voyages/${input.tripId}`);
+    return { success: true, data: result };
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "SEAT_TAKEN" || code === "P2002") {
+      return { success: false, error: "Cette place vient d'être réservée. Choisissez-en une autre." };
+    }
+    if (code === "ALREADY_RESERVED") {
+      return { success: false, error: "Vous avez déjà une réservation active pour ce voyage." };
+    }
+    return { success: false, error: "Erreur lors de la réservation. Veuillez réessayer." };
+  }
+}
+
+// ─── Secrétaire: confirm pending reservation ──────────────────────────────────
+
+export async function confirmReservationPayment(
+  reservationId: string
+): Promise<ApiResponse<{ ticketNumber: string }>> {
+  const session = await auth();
+  if (!session?.user?.id) return { success: false, error: "Non autorisé." };
+  const allowed = ["SECRETAIRE", "AGENT", "ADMIN"];
+  if (!allowed.includes(session.user.role as string)) return { success: false, error: "Non autorisé." };
+
+  const reservation = await db.reservation.findUnique({
+    where: { id: reservationId },
+    select: { status: true, tripId: true, seatId: true, userId: true, payment: true },
+  });
+  if (!reservation) return { success: false, error: "Réservation introuvable." };
+  if (reservation.status !== "PENDING") {
+    return { success: false, error: "Cette réservation n'est pas en attente." };
+  }
+
+  const ticketNumber = generateTicketNumber();
+  const qrCode = buildQrPayload(ticketNumber, reservation.tripId, reservation.seatId);
+
+  await db.$transaction([
+    db.reservation.update({
+      where: { id: reservationId },
+      data: { status: "CONFIRMED", agentId: session.user.id },
+    }),
+    db.ticket.create({
+      data: { reservationId, ticketNumber, qrCode, status: "ISSUED" },
+    }),
+    ...(reservation.payment
+      ? [db.payment.update({
+          where: { id: reservation.payment.id },
+          data: { status: "COMPLETED", paidAt: new Date() },
+        })]
+      : []),
+  ]);
+
+  revalidatePath("/secretaire/reservations");
+  return { success: true, data: { ticketNumber }, message: "Paiement confirmé, ticket émis." };
+}
+
+// ─── Get pending reservations (for secrétaire) ────────────────────────────────
+
+export async function getPendingReservations() {
+  const session = await auth();
+  if (!session?.user?.id) return { success: false as const, error: "Non autorisé." };
+  const allowed = ["SECRETAIRE", "AGENT", "ADMIN"];
+  if (!allowed.includes(session.user.role as string)) return { success: false as const, error: "Non autorisé." };
+
+  const items = await db.reservation.findMany({
+    where: { status: "PENDING", expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: {
+      id: true, status: true, passengerName: true, passengerPhone: true,
+      totalPrice: true, createdAt: true, expiresAt: true,
+      seat: { select: { seatNumber: true, seatClass: true } },
+      trip: { select: { departureTime: true, route: { select: { origin: true, destination: true } } } },
+      payment: { select: { method: true, reference: true, status: true } },
+    },
+  });
+
+  return { success: true as const, data: items };
+}
+
 export type MyReservationDetail = {
   id: string;
   status: string;
@@ -378,6 +551,8 @@ export type MyReservationDetail = {
   passengerEmail: string | null;
   totalPrice: number;
   createdAt: Date;
+  expiresAt: Date | null;
+  payment: { method: string; reference: string | null; status: string } | null;
   seat: { seatNumber: string; seatClass: string };
   ticket: {
     ticketNumber: string;
@@ -415,7 +590,9 @@ export async function getMyReservation(
         passengerEmail: true,
         totalPrice: true,
         createdAt: true,
+        expiresAt: true,
         userId: true,
+        payment: { select: { method: true, reference: true, status: true } },
         seat: { select: { seatNumber: true, seatClass: true } },
         ticket: { select: { ticketNumber: true, qrCode: true, status: true, issuedAt: true } },
         trip: {

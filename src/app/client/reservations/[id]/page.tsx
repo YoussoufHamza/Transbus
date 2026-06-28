@@ -106,7 +106,7 @@ export default async function ReservationDetailPage({ params }: { params: { id: 
           <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-5 py-4">
             <div className="text-center shrink-0">
               <p className="text-2xl font-extrabold text-gray-900 tabular-nums">
-                {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+                {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
               </p>
               <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-gray-600">
                 <MapPin className="h-3 w-3 text-brand-600" />
@@ -131,7 +131,7 @@ export default async function ReservationDetailPage({ params }: { params: { id: 
             <div className="text-center shrink-0">
               {arr ? (
                 <p className="text-2xl font-extrabold text-gray-900 tabular-nums">
-                  {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(arr)}
+                  {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(arr)}
                 </p>
               ) : (
                 <p className="text-sm italic text-gray-400">Estimée</p>

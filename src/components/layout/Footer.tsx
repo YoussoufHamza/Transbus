@@ -42,7 +42,7 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-sm leading-relaxed max-w-xs">
-              Votre partenaire de confiance pour les voyages en bus à travers toute l'Algérie.
+              Votre partenaire de confiance pour les voyages en bus à travers toute l'Tchad.
               Confort, ponctualité et sécurité à bord.
             </p>
             <div className="space-y-2">

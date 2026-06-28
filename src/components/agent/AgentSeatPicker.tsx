@@ -237,7 +237,7 @@ export function AgentSeatPicker({ tripId, seats, price, discountPrice }: Props) 
                 <p className="text-xs text-gray-500">
                   {CLASS_CONFIG[(selectedSeat.seatClass as SeatClass) ?? "STANDARD"].label}
                   {" · "}
-                  <span className="font-bold text-gray-800">{finalPrice.toLocaleString("fr-DZ")} DZD</span>
+                  <span className="font-bold text-gray-800">{finalPrice.toLocaleString("fr-FR")} FCFA</span>
                 </p>
               </div>
               <button
@@ -360,7 +360,7 @@ export function AgentSeatPicker({ tripId, seats, price, discountPrice }: Props) 
             {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : null}
-            {isPending ? "Réservation en cours…" : `Confirmer — ${finalPrice.toLocaleString("fr-DZ")} DZD`}
+            {isPending ? "Réservation en cours…" : `Confirmer — ${finalPrice.toLocaleString("fr-FR")} FCFA`}
           </button>
         </div>
       ) : (

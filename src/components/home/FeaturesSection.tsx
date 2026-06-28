@@ -21,7 +21,7 @@ const FEATURES = [
     Icon: MapPin,
     title: "Vaste réseau",
     description:
-      "Réseau couvrant les principales villes d'Algérie avec des départs réguliers chaque jour.",
+      "Réseau couvrant les principales villes d'Tchad avec des départs réguliers chaque jour.",
     color: "text-orange-600",
     bg: "bg-orange-50",
   },

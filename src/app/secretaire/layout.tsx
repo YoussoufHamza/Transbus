@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/auth-helpers";
 import Link from "next/link";
 import {
-  LayoutDashboard, Ticket, Package, LogOut, Menu,
+  LayoutDashboard, Ticket, Package, LogOut, Menu, Clock,
 } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
 import type { Metadata } from "next";
@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: { default: "Secrétariat", template: 
 
 const NAV = [
   { href: "/secretaire/dashboard", icon: LayoutDashboard, label: "Tableau de bord" },
+  { href: "/secretaire/reservations/en-attente", icon: Clock, label: "À confirmer", highlight: true },
   { href: "/secretaire/reservations", icon: Ticket, label: "Réservations" },
   { href: "/secretaire/colis", icon: Package, label: "Colis" },
 ];
@@ -27,14 +28,23 @@ export default async function SecretaireLayout({ children }: { children: React.R
         </div>
         <div className="flex-1 overflow-y-auto py-4 px-3">
           <nav className="space-y-1">
-            {NAV.map(({ href, icon: Icon, label }) => (
+            {NAV.map(({ href, icon: Icon, label, highlight }) => (
               <Link
                 key={href}
                 href={href}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-violet-200 hover:bg-violet-800 hover:text-white transition-colors"
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                  highlight
+                    ? "bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 hover:text-white"
+                    : "text-violet-200 hover:bg-violet-800 hover:text-white"
+                }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 {label}
+                {highlight && (
+                  <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[9px] font-extrabold text-amber-900">
+                    !
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

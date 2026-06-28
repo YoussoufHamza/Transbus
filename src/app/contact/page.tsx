@@ -17,14 +17,14 @@ const CONTACTS = [
   {
     icon: Mail,
     title: "Email",
-    lines: ["contact@abouhamatrans.dz", "reservations@abouhamatrans.dz"],
+    lines: ["contact@transbus.td", "reservations@transbus.td"],
     note: "Réponse sous 24h",
     color: "bg-brand-50 text-brand-600",
   },
   {
     icon: MapPin,
     title: "Adresse",
-    lines: ["Terminal ABOU HAMAMA Trans", "Alger, Algérie"],
+    lines: ["Gare Routière TransBus", "N'Djamena, Tchad"],
     note: "Ouvert 7j/7",
     color: "bg-green-50 text-green-600",
   },

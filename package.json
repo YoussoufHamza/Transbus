@@ -17,6 +17,7 @@
     "@prisma/client": "^5.22.0",
     "bcryptjs": "^2.4.3",
     "clsx": "^2.1.1",
+    "fedapay": "^1.2.5",
     "lucide-react": "^0.460.0",
     "next": "^14.2.18",
     "next-auth": "5.0.0-beta.25",
@@ -41,5 +42,3 @@
     "typescript": "^5.7.2"
   }
 }
-
-

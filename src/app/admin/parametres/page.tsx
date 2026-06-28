@@ -50,7 +50,7 @@ export default async function ParametresPage() {
               </label>
               <input
                 type="email"
-                defaultValue="contact@abouhamatrans.dz"
+                defaultValue="contact@transbus.td"
                 className="input-field"
                 readOnly
               />
@@ -61,7 +61,7 @@ export default async function ParametresPage() {
               </label>
               <input
                 type="text"
-                defaultValue="Alger, Algérie"
+                defaultValue="N'Djamena, Tchad"
                 className="input-field"
                 readOnly
               />

@@ -67,7 +67,7 @@ const TICKET_STATUS_CONFIG: Record<string, { label: string; icon: React.ElementT
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function fmt(date: Date | string, opts: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("fr-DZ", opts).format(new Date(date));
+  return new Intl.DateTimeFormat("fr-FR", opts).format(new Date(date));
 }
 
 function fmtTime(date: Date | string) {
@@ -164,7 +164,7 @@ export function TicketCard({ ticket }: { ticket: TicketData }) {
                 </div>
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.15em] text-white">
-                    Abou Hamama Trans
+                    TransBus
                   </p>
                   <p className="text-[10px] uppercase tracking-widest text-white/50">
                     Billet de Voyage
@@ -330,7 +330,7 @@ export function TicketCard({ ticket }: { ticket: TicketData }) {
           {/* ── Pied de page ──────────────────────────────── */}
           <div className="bg-gray-50 px-6 py-3 text-center">
             <p className="text-[9px] font-medium uppercase tracking-widest text-gray-400">
-              Abou Hamama Trans · Transport routier · Algérie
+              TransBus · Transport routier — Tchad & Cameroun
             </p>
           </div>
         </div>

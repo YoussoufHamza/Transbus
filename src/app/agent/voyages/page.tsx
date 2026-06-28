@@ -94,7 +94,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
           <MapPin className="mb-3 h-10 w-10 text-gray-200" />
           <h3 className="font-bold text-gray-700">Aucun voyage disponible</h3>
           <p className="mt-1 text-sm text-gray-400">
-            Pas de voyage {origin} → {destination} pour le {new Date(date + "T00:00:00").toLocaleDateString("fr-DZ", { dateStyle: "long" })}.
+            Pas de voyage {origin} → {destination} pour le {new Date(date + "T00:00:00").toLocaleDateString("fr-FR", { dateStyle: "long" })}.
           </p>
         </div>
       ) : trips && trips.length > 0 ? (
@@ -126,7 +126,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
                 {/* Horaires */}
                 <div className="flex shrink-0 flex-col items-center text-center">
                   <p className="text-xl font-extrabold text-gray-900 tabular-nums">
-                    {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+                    {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
                   </p>
                   {durationMins && (
                     <p className="mt-0.5 flex items-center gap-1 text-[10px] text-gray-400">
@@ -136,7 +136,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
                   )}
                   {arr && (
                     <p className="text-sm font-semibold text-gray-500 tabular-nums">
-                      {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(arr)}
+                      {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(arr)}
                     </p>
                   )}
                 </div>

@@ -3,12 +3,12 @@ import { ArrowRight, Clock, Ticket } from "lucide-react";
 import { formatPrice, formatDuration } from "@/lib/utils";
 
 const POPULAR_ROUTES = [
-  { origin: "Alger", destination: "Oran", price: 1200, duration: 270, daily: 8 },
-  { origin: "Alger", destination: "Constantine", price: 1500, duration: 300, daily: 6 },
-  { origin: "Alger", destination: "Béjaïa", price: 1000, duration: 210, daily: 5 },
-  { origin: "Oran", destination: "Tlemcen", price: 800, duration: 120, daily: 4 },
-  { origin: "Alger", destination: "Sétif", price: 1100, duration: 240, daily: 5 },
-  { origin: "Constantine", destination: "Annaba", price: 600, duration: 90, daily: 7 },
+  { origin: "N'Djamena", destination: "Abéché", price: 12000, duration: 480, daily: 4 },
+  { origin: "N'Djamena", destination: "Moundou", price: 8000, duration: 360, daily: 6 },
+  { origin: "N'Djamena", destination: "Sarh", price: 9000, duration: 420, daily: 4 },
+  { origin: "Moundou", destination: "Douala", price: 18000, duration: 720, daily: 2 },
+  { origin: "N'Djamena", destination: "Maroua", price: 6500, duration: 300, daily: 3 },
+  { origin: "Douala", destination: "Yaoundé", price: 4000, duration: 240, daily: 8 },
 ];
 
 export function PopularRoutes() {

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Nos trajets | ABOU HAMAMA Trans",
-  description: "Découvrez tous nos trajets interurbains disponibles en Algérie.",
+  description: "Découvrez tous nos trajets interurbains disponibles en Tchad.",
 };
 
 export default async function TrajetsPage() {
@@ -43,7 +43,7 @@ export default async function TrajetsPage() {
             Trajets disponibles
           </h1>
           <p className="mt-3 max-w-xl text-base text-gray-500">
-            Voyagez confortablement entre les grandes villes d&apos;Algérie avec ABOU HAMAMA Trans.
+            Voyagez confortablement entre les grandes villes d&apos;Tchad avec ABOU HAMAMA Trans.
           </p>
         </div>
       </div>

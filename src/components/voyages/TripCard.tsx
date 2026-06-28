@@ -17,13 +17,13 @@ const AMENITY_ICONS: Record<string, React.ElementType> = {
 };
 
 function formatTime(date: Date | string): string {
-  return new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(
+  return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(
     new Date(date)
   );
 }
 
 function formatDayDate(date: Date | string): string {
-  return new Intl.DateTimeFormat("fr-DZ", {
+  return new Intl.DateTimeFormat("fr-FR", {
     weekday: "short",
     day: "numeric",
     month: "short",

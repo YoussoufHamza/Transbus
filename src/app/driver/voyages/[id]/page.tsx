@@ -92,9 +92,9 @@ export default async function DriverTripDetailPage({ params }: { params: { id: s
           {/* Horaires */}
           <InfoBlock icon={Clock} label="Horaires">
             <p className="font-bold text-gray-900 text-lg tabular-nums">
-              {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+              {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
               {arr && (
-                <> → {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(arr)}</>
+                <> → {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(arr)}</>
               )}
             </p>
             {durationMins && (

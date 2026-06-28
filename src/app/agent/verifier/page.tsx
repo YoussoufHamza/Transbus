@@ -165,11 +165,11 @@ export default function AgentVerifierPage() {
               <InfoRow icon={Clock} label="Départ">
                 {formatDate(dep, { weekday: "short", day: "numeric", month: "short" })}
                 {" à "}
-                {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(dep)}
+                {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(dep)}
               </InfoRow>
               {arr && (
                 <InfoRow icon={Clock} label="Arrivée">
-                  {new Intl.DateTimeFormat("fr-DZ", { hour: "2-digit", minute: "2-digit" }).format(arr)}
+                  {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(arr)}
                 </InfoRow>
               )}
               <InfoRow icon={Bus} label="Bus">
