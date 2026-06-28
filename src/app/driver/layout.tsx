@@ -1,0 +1,50 @@
+import { requireRole } from "@/lib/auth-helpers";
+import Link from "next/link";
+import { Bus, CalendarDays, LogOut } from "lucide-react";
+import { APP_NAME } from "@/lib/constants";
+
+export default async function DriverLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireRole("DRIVER");
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
+        <div className="container-app flex h-14 items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700">
+              <Bus className="h-4 w-4 text-white" />
+            </div>
+            <span className="hidden text-sm font-bold text-gray-900 sm:block">
+              {APP_NAME}{" "}
+              <span className="text-green-700">· Chauffeur</span>
+            </span>
+          </Link>
+
+          <nav className="flex items-center gap-0.5">
+            <Link
+              href="/driver/dashboard"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-gray-600 hover:bg-green-50 hover:text-green-700 transition-colors"
+            >
+              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:block">Mes voyages</span>
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden max-w-[120px] truncate text-xs font-medium text-gray-500 sm:block">
+              {session.user.name}
+            </span>
+            <Link
+              href="/api/auth/signout"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="container-app py-8">{children}</main>
+    </div>
+  );
+}
