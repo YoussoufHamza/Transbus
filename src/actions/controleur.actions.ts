@@ -8,6 +8,11 @@ async function getControleurSession() {
   const session = await auth();
   if (!session?.user?.id) return null;
   if (!["CONTROLEUR", "AGENT", "ADMIN"].includes(session.user.role as string)) return null;
+  const user = await db.user.findUnique({
+    where: { id: session.user.id as string },
+    select: { isActive: true },
+  });
+  if (!user?.isActive) return null;
   return session;
 }
 
@@ -34,52 +39,16 @@ export async function validateTicketByQR(
 
   let qrCodeData: string = qrCodeRaw;
   try {
-    // The QR may contain a JSON object with field "r" (reservation id)
-    const parsed = JSON.parse(qrCodeRaw);
-    if (parsed?.r) {
-      // Look up by reservation id
-      const ticket = await db.ticket.findFirst({
-        where: { reservation: { id: parsed.r } },
-        include: {
-          reservation: {
-            include: {
-              seat: true,
-              trip: { include: { route: true, bus: true } },
-            },
-          },
-        },
-      });
-
-      if (!ticket) return { success: false, error: "Ticket introuvable." };
-
-      const wasAlreadyValidated = ticket.status === "VALIDATED";
-
-      if (!wasAlreadyValidated && ticket.status === "ISSUED") {
-        await db.ticket.update({
-          where: { id: ticket.id },
-          data: { status: "VALIDATED", validatedAt: new Date() },
-        });
-      }
-
-      const r = ticket.reservation;
-      return {
-        success: true,
-        data: {
-          ticketNumber: ticket.ticketNumber,
-          status: wasAlreadyValidated ? "VALIDATED" : "JUST_VALIDATED",
-          wasAlreadyValidated,
-          passengerName: r.passengerName,
-          passengerPhone: r.passengerPhone,
-          seatNumber: r.seat.seatNumber,
-          seatClass: r.seat.seatClass,
-          route: { origin: r.trip.route.origin, destination: r.trip.route.destination },
-          departureTime: r.trip.departureTime,
-          busPlate: r.trip.bus.plateNumber,
-        },
-      };
+    const parsed = JSON.parse(qrCodeRaw) as Record<string, unknown>;
+    // { ticket: ticketNumber, trip: ..., seat: ... } — standard format
+    if (parsed?.ticket && typeof parsed.ticket === "string") {
+      qrCodeData = (parsed.ticket as string).slice(0, 50);
+    } else if (parsed?.r && typeof parsed.r === "string") {
+      // Legacy: { r: reservationId, t: ticketNumber, ts: ... }
+      qrCodeData = typeof parsed.t === "string" ? (parsed.t as string).slice(0, 50) : qrCodeRaw;
     }
   } catch {
-    // Not JSON — treat as ticket number
+    // Not JSON — treat raw value as ticket number
     qrCodeData = qrCodeRaw;
   }
 
@@ -97,6 +66,13 @@ export async function validateTicketByQR(
   });
 
   if (!ticket) return { success: false, error: "Ticket introuvable. Vérifiez le QR code." };
+
+  if (ticket.status === "CANCELLED") {
+    return { success: false, error: "Ce billet est annulé et ne peut pas être validé." };
+  }
+  if (ticket.status === "REFUNDED") {
+    return { success: false, error: "Ce billet a été remboursé." };
+  }
 
   const wasAlreadyValidated = ticket.status === "VALIDATED";
   if (!wasAlreadyValidated && ticket.status === "ISSUED") {

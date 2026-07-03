@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth-helpers";
+import { signOut } from "@/auth";
 import Link from "next/link";
 import {
   LayoutDashboard, Ticket, Package, LogOut, Menu, Clock,
@@ -52,13 +53,20 @@ export default async function SecretaireLayout({ children }: { children: React.R
         <div className="border-t border-violet-800 p-4">
           <p className="text-xs font-semibold text-white truncate">{session.user.name}</p>
           <p className="text-xs text-violet-400 truncate">{session.user.email}</p>
-          <Link
-            href="/auth/signout"
-            className="mt-3 flex items-center gap-2 text-xs text-violet-400 hover:text-white transition-colors"
+          <form
+            action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/auth/signin" });
+            }}
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Déconnexion
-          </Link>
+            <button
+              type="submit"
+              className="mt-3 flex items-center gap-2 text-xs text-violet-400 hover:text-white transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Déconnexion
+            </button>
+          </form>
         </div>
       </aside>
 

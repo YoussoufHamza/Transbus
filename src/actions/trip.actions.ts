@@ -151,51 +151,53 @@ export async function getPublicTrips(params: {
       orderBy: { departureTime: "asc" },
     });
 
-    // Compter les réservations par place pour la répartition par classe
-    const data: PublicTrip[] = await Promise.all(
-      trips.map(async (trip) => {
-        // Réservations actives sur ce voyage par siège
-        const reservedSeatIds = await db.reservation.findMany({
-          where: { tripId: trip.id, status: { in: ["PENDING", "CONFIRMED"] } },
-          select: { seatId: true },
-        });
-        const reservedSet = new Set(reservedSeatIds.map((r) => r.seatId));
+    // Fetch all reservations for all matching trips in one query
+    const tripIds = trips.map((t) => t.id);
+    const allReservations = tripIds.length > 0
+      ? await db.reservation.findMany({
+          where: { tripId: { in: tripIds }, status: { in: ["PENDING", "CONFIRMED"] } },
+          select: { tripId: true, seatId: true },
+        })
+      : [];
 
-        const available = {
-          STANDARD: 0, PREMIUM: 0, VIP: 0,
-        } as { STANDARD: number; PREMIUM: number; VIP: number };
+    const reservedByTrip = new Map<string, Set<string>>();
+    for (const r of allReservations) {
+      if (!reservedByTrip.has(r.tripId)) reservedByTrip.set(r.tripId, new Set());
+      reservedByTrip.get(r.tripId)!.add(r.seatId);
+    }
 
-        for (const seat of trip.bus.seats) {
-          if (!reservedSet.has(seat.id)) {
-            available[seat.seatClass as "STANDARD" | "PREMIUM" | "VIP"]++;
-          }
+    const data: PublicTrip[] = trips.map((trip) => {
+      const reservedSet = reservedByTrip.get(trip.id) ?? new Set<string>();
+      const available = { STANDARD: 0, PREMIUM: 0, VIP: 0 } as { STANDARD: number; PREMIUM: number; VIP: number };
+
+      for (const seat of trip.bus.seats) {
+        if (!reservedSet.has(seat.id)) {
+          available[seat.seatClass as "STANDARD" | "PREMIUM" | "VIP"]++;
         }
+      }
 
-        const totalAvailable = available.STANDARD + available.PREMIUM + available.VIP;
-
-        return {
-          id: trip.id,
-          departureTime: trip.departureTime,
-          arrivalTime: trip.arrivalTime,
-          price: trip.price,
-          discountPrice: trip.discountPrice,
-          status: trip.status,
-          notes: trip.notes,
-          route: trip.route,
-          bus: {
-            id: trip.bus.id,
-            plateNumber: trip.bus.plateNumber,
-            brand: trip.bus.brand,
-            model: trip.bus.model,
-            year: trip.bus.year,
-            capacity: trip.bus.capacity,
-            amenities: trip.bus.amenities,
-          },
-          availableSeats: totalAvailable,
-          seatBreakdown: available,
-        };
-      })
-    );
+      return {
+        id: trip.id,
+        departureTime: trip.departureTime,
+        arrivalTime: trip.arrivalTime,
+        price: trip.price,
+        discountPrice: trip.discountPrice,
+        status: trip.status,
+        notes: trip.notes,
+        route: trip.route,
+        bus: {
+          id: trip.bus.id,
+          plateNumber: trip.bus.plateNumber,
+          brand: trip.bus.brand,
+          model: trip.bus.model,
+          year: trip.bus.year,
+          capacity: trip.bus.capacity,
+          amenities: trip.bus.amenities,
+        },
+        availableSeats: available.STANDARD + available.PREMIUM + available.VIP,
+        seatBreakdown: available,
+      };
+    });
 
     // Filtrer les voyages complets
     const bookable = data.filter((t) => t.availableSeats > 0);

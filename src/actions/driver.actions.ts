@@ -229,8 +229,7 @@ export async function toggleDriverAvailability(
       data: { isAvailable: updated.isAvailable },
       message: newAvailability ? "Chauffeur disponible." : "Chauffeur marqué indisponible.",
     };
-  } catch (e) {
-    if (e instanceof Error && e.message.includes("voyage")) throw e;
+  } catch {
     return { success: false, error: "Erreur lors du changement de disponibilité." };
   }
 }

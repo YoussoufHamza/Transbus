@@ -16,7 +16,7 @@ export async function createReservation(
   try {
     const trip = await db.trip.findUnique({
       where: { id: dto.tripId },
-      include: { bus: true },
+      include: { bus: true, route: true },
     });
 
     if (!trip) return { success: false, error: "Voyage introuvable." };
@@ -81,7 +81,7 @@ export async function createReservation(
         userId: dto.userId,
         type: "BOOKING_CONFIRMATION",
         title: "Réservation créée",
-        message: `Votre réservation pour ${trip.id} est en attente de paiement.`,
+        message: `Votre réservation ${trip.route.origin} → ${trip.route.destination} est en attente de paiement.`,
         metadata: { reservationId: reservation.id },
       },
     });
@@ -111,11 +111,7 @@ export async function confirmReservation(
     }
 
     const ticketNumber = generateTicketNumber();
-    const qrPayload = JSON.stringify({
-      t: ticketNumber,
-      r: reservationId,
-      ts: Date.now(),
-    });
+    const qrPayload = JSON.stringify({ ticket: ticketNumber, trip: reservation.tripId, seat: reservation.seatId });
 
     const updated = await db.reservation.update({
       where: { id: reservationId },
@@ -266,7 +262,7 @@ export type BookingResult = {
 };
 
 function buildQrPayload(ticketNumber: string, tripId: string, seatId: string): string {
-  return Buffer.from(JSON.stringify({ ticket: ticketNumber, trip: tripId, seat: seatId })).toString("base64url");
+  return JSON.stringify({ ticket: ticketNumber, trip: tripId, seat: seatId });
 }
 
 export async function bookSeat(
@@ -297,12 +293,26 @@ export async function bookSeat(
     const result = await db.$transaction(async (tx) => {
       // Double-booking guard inside transaction (race-condition-safe)
       const seatTaken = await tx.reservation.findFirst({
-        where: { tripId, seatId, status: { in: ["PENDING", "CONFIRMED"] } },
+        where: {
+          tripId, seatId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING", expiresAt: { gt: new Date() } },
+            { status: "PENDING", expiresAt: null },
+          ],
+        },
       });
       if (seatTaken) throw Object.assign(new Error(), { code: "SEAT_TAKEN" });
 
       const alreadyBooked = await tx.reservation.findFirst({
-        where: { tripId, userId, status: { in: ["PENDING", "CONFIRMED"] } },
+        where: {
+          tripId, userId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING", expiresAt: { gt: new Date() } },
+            { status: "PENDING", expiresAt: null },
+          ],
+        },
       });
       if (alreadyBooked) throw Object.assign(new Error(), { code: "ALREADY_RESERVED" });
 
@@ -417,12 +427,26 @@ export async function checkoutSeat(
   try {
     const result = await db.$transaction(async (tx) => {
       const seatTaken = await tx.reservation.findFirst({
-        where: { tripId: input.tripId, seatId: input.seatId, status: { in: ["PENDING", "CONFIRMED"] } },
+        where: {
+          tripId: input.tripId, seatId: input.seatId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING", expiresAt: { gt: new Date() } },
+            { status: "PENDING", expiresAt: null },
+          ],
+        },
       });
       if (seatTaken) throw Object.assign(new Error(), { code: "SEAT_TAKEN" });
 
       const alreadyBooked = await tx.reservation.findFirst({
-        where: { tripId: input.tripId, userId, status: { in: ["PENDING", "CONFIRMED"] } },
+        where: {
+          tripId: input.tripId, userId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING", expiresAt: { gt: new Date() } },
+            { status: "PENDING", expiresAt: null },
+          ],
+        },
       });
       if (alreadyBooked) throw Object.assign(new Error(), { code: "ALREADY_RESERVED" });
 

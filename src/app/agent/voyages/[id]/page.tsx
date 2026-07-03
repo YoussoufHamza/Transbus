@@ -36,7 +36,7 @@ export default async function AgentTripDetailPage({ params }: { params: { id: st
   if (!trip) notFound();
   if (!seatsResult.success) notFound();
 
-  const seats = seatsResult.data;
+  const seats = seatsResult.data!;
   const dep = new Date(trip.departureTime);
   const arr = trip.arrivalTime ? new Date(trip.arrivalTime) : null;
   const durationMins = arr

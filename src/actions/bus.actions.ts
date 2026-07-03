@@ -104,27 +104,24 @@ export async function createBus(formData: FormData): Promise<ApiResponse<Bus>> {
   }
 
   try {
-    const bus = await db.bus.create({
-      data: {
-        plateNumber,
-        brand: brand || undefined,
-        model,
-        year: year ? Number(year) : undefined,
-        capacity: Number(capacity),
-        status,
-        amenities,
-        notes: notes || undefined,
-      },
-    });
-
-    // Génération automatique des places
     const seats = generateSeats(Number(capacity));
-    await db.seat.createMany({
-      data: seats.map(({ seatNumber, seatClass }) => ({
-        busId: bus.id,
-        seatNumber,
-        seatClass,
-      })),
+    const bus = await db.$transaction(async (tx) => {
+      const created = await tx.bus.create({
+        data: {
+          plateNumber,
+          brand: brand || undefined,
+          model,
+          year: year ? Number(year) : undefined,
+          capacity: Number(capacity),
+          status,
+          amenities,
+          notes: notes || undefined,
+        },
+      });
+      await tx.seat.createMany({
+        data: seats.map(({ seatNumber, seatClass }) => ({ busId: created.id, seatNumber, seatClass })),
+      });
+      return created;
     });
 
     revalidatePath("/admin/bus");
@@ -162,60 +159,60 @@ export async function updateBus(
     return { success: false, error: `Le matricule "${plateNumber}" est déjà utilisé.` };
   }
 
-  // Synchroniser les places si la capacité change
-  const currentSeats = await db.seat.findMany({
-    where: { busId: id, isActive: true },
-    orderBy: { seatNumber: "asc" },
-  });
-  const currentCount = currentSeats.length;
-
-  if (newCapacity > currentCount) {
-    const additional = generateSeats(newCapacity - currentCount, currentCount);
-    await db.seat.createMany({
-      data: additional.map(({ seatNumber, seatClass }) => ({
-        busId: id,
-        seatNumber,
-        seatClass,
-      })),
-    });
-  } else if (newCapacity < currentCount) {
-    const toDeactivate = currentSeats.slice(newCapacity);
-    const reserved = await db.reservation.count({
-      where: {
-        seatId: { in: toDeactivate.map((s) => s.id) },
-        status: { in: ["PENDING", "CONFIRMED"] },
-      },
-    });
-    if (reserved > 0) {
-      return {
-        success: false,
-        error: `Impossible de réduire la capacité : ${reserved} réservation(s) active(s) sur les places concernées.`,
-      };
-    }
-    await db.seat.updateMany({
-      where: { id: { in: toDeactivate.map((s) => s.id) } },
-      data: { isActive: false },
-    });
-  }
-
   try {
-    const bus = await db.bus.update({
-      where: { id },
-      data: {
-        plateNumber,
-        brand: brand || null,
-        model,
-        year: year ? Number(year) : null,
-        capacity: newCapacity,
-        status,
-        amenities,
-        notes: notes || null,
-      },
+    const bus = await db.$transaction(async (tx) => {
+      // Synchroniser les places si la capacité change
+      const currentSeats = await tx.seat.findMany({
+        where: { busId: id, isActive: true },
+        orderBy: { seatNumber: "asc" },
+      });
+      const currentCount = currentSeats.length;
+
+      if (newCapacity > currentCount) {
+        const additional = generateSeats(newCapacity - currentCount, currentCount);
+        await tx.seat.createMany({
+          data: additional.map(({ seatNumber, seatClass }) => ({ busId: id, seatNumber, seatClass })),
+        });
+      } else if (newCapacity < currentCount) {
+        const toDeactivate = currentSeats.slice(newCapacity);
+        const reserved = await tx.reservation.count({
+          where: {
+            seatId: { in: toDeactivate.map((s) => s.id) },
+            status: { in: ["PENDING", "CONFIRMED"] },
+          },
+        });
+        if (reserved > 0) {
+          throw new Error(
+            `Impossible de réduire la capacité : ${reserved} réservation(s) active(s) sur les places concernées.`
+          );
+        }
+        await tx.seat.updateMany({
+          where: { id: { in: toDeactivate.map((s) => s.id) } },
+          data: { isActive: false },
+        });
+      }
+
+      return tx.bus.update({
+        where: { id },
+        data: {
+          plateNumber,
+          brand: brand || null,
+          model,
+          year: year ? Number(year) : null,
+          capacity: newCapacity,
+          status,
+          amenities,
+          notes: notes || null,
+        },
+      });
     });
+
     revalidatePath("/admin/bus");
     revalidatePath(`/admin/bus/${id}/modifier`);
     return { success: true, data: bus, message: "Bus mis à jour avec succès." };
-  } catch {
+  } catch (e) {
+    const message = (e as Error).message;
+    if (message.includes("Impossible de réduire")) return { success: false, error: message };
     return { success: false, error: "Erreur lors de la mise à jour du bus." };
   }
 }

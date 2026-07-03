@@ -41,7 +41,7 @@ export function TripStatusButton({ tripId, currentStatus }: Props) {
         setShowConfirm(false);
         router.refresh();
       } else {
-        setError(result.error);
+        setError(result.error ?? null);
         setShowConfirm(false);
       }
     });

@@ -1,9 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
 import { generateTicketNumber } from "@/lib/utils";
 
 // FedaPay sends POST webhooks for transaction status changes
 export async function POST(req: NextRequest) {
+  const webhookSecret = process.env.FEDAPAY_WEBHOOK_SECRET;
+
+  // Verify FedaPay webhook signature if secret is configured
+  if (webhookSecret) {
+    const signature = req.headers.get("x-fedapay-signature") ?? "";
+    const rawBody = await req.text();
+    const expected = createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+    try {
+      const sigBuffer = Buffer.from(signature.length > 0 ? signature : " ");
+      const expBuffer = Buffer.from(expected);
+      if (sigBuffer.length !== expBuffer.length || !timingSafeEqual(sigBuffer, expBuffer)) {
+        return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+      }
+    } catch {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
+
+    let body: { name?: string; data?: { object?: { id?: number; status?: string } } };
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    return handleWebhook(body);
+  }
+
   let body: {
     name?: string;
     data?: { object?: { id?: number; status?: string } };
@@ -14,6 +41,13 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+  return handleWebhook(body);
+}
+
+async function handleWebhook(body: {
+  name?: string;
+  data?: { object?: { id?: number; status?: string } };
+}) {
 
   const eventName = body?.name;
   const transaction = body?.data?.object;
@@ -49,9 +83,7 @@ export async function POST(req: NextRequest) {
 
   if (eventName === "transaction.approved" && reservation.status === "PENDING") {
     const ticketNumber = generateTicketNumber();
-    const qrPayload = Buffer.from(
-      JSON.stringify({ ticket: ticketNumber, trip: reservation.tripId, seat: reservation.seatId })
-    ).toString("base64url");
+    const qrPayload = JSON.stringify({ ticket: ticketNumber, trip: reservation.tripId, seat: reservation.seatId });
 
     await db.$transaction([
       db.reservation.update({

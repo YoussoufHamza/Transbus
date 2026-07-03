@@ -52,17 +52,20 @@ export async function createFedaPayTransaction(
   const firstname = nameParts[0] ?? "Client";
   const lastname = nameParts.slice(1).join(" ") || "TransBus";
 
+  const currencyIso = process.env.FEDAPAY_CURRENCY ?? "XOF";
+  const phoneCountry = process.env.FEDAPAY_PHONE_COUNTRY ?? "TG";
+
   const transaction: FedaPayTransaction = await client.Transaction.create({
     description: params.description,
     amount: Math.round(params.amount),
-    currency: { iso: "XOF" }, // CFA franc — same value as XAF (Chad/Cameroon)
+    currency: { iso: currencyIso },
     callback_url: params.callbackUrl,
     customer: {
       firstname,
       lastname,
       email: params.customer.email ?? `client-${Date.now()}@transbus.td`,
       ...(params.customer.phone
-        ? { phone_number: { number: params.customer.phone, country: "TG" } }
+        ? { phone_number: { number: params.customer.phone, country: phoneCountry } }
         : {}),
     },
   });

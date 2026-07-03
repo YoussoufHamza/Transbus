@@ -116,9 +116,9 @@ export function AgentSeatPicker({ tripId, seats, price, discountPrice }: Props) 
       );
 
       if (result.success) {
-        router.push(`/agent/reservation/${result.data.id}`);
+        router.push(`/agent/reservation/${result.data!.id}`);
       } else {
-        setError(result.error);
+        setError(result.error ?? null);
       }
     });
   }

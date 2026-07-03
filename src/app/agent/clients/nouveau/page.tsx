@@ -25,9 +25,9 @@ function NewClientForm() {
     startTransition(async () => {
       const result = await createQuickClient(name, email, phone || undefined);
       if (result.success) {
-        setSuccess({ name: result.data.name, email: result.data.email, isExisting: result.data.isExisting });
+        setSuccess({ name: result.data!.name, email: result.data!.email, isExisting: result.data!.isExisting });
       } else {
-        setError(result.error);
+        setError(result.error ?? null);
       }
     });
   }

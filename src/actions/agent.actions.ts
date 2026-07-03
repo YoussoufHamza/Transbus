@@ -137,15 +137,22 @@ export async function agentBookSeat(
       if (!seat || !seat.isActive) throw new Error("Place invalide ou inactive.");
       if (seat.busId !== trip.bus.id) throw new Error("Cette place n'appartient pas à ce bus.");
 
-      // Vérifier que la place n'est pas déjà réservée
+      // Vérifier que la place n'est pas déjà réservée (ignorer les PENDING expirées)
       const taken = await tx.reservation.findFirst({
-        where: { tripId, seatId, status: { in: ["PENDING", "CONFIRMED"] } },
+        where: {
+          tripId, seatId,
+          OR: [
+            { status: "CONFIRMED" },
+            { status: "PENDING", expiresAt: { gt: new Date() } },
+            { status: "PENDING", expiresAt: null },
+          ],
+        },
       });
       if (taken) throw new Error("Cette place vient d'être réservée. Choisissez-en une autre.");
 
       // Créer la réservation + ticket
       const ticketNumber = generateTicketNumber();
-      const qrCode = JSON.stringify({ ticket: ticketNumber, trip: tripId, status: "ISSUED" });
+      const qrCode = JSON.stringify({ ticket: ticketNumber, trip: tripId, seat: seatId });
       const price = trip.discountPrice ?? trip.price;
 
       const reservation = await tx.reservation.create({

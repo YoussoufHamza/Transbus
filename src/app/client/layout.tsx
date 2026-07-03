@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth-helpers";
+import { signOut } from "@/auth";
 import Link from "next/link";
 import { Bus, LayoutDashboard, CalendarCheck, Ticket, LogOut } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
@@ -41,13 +42,20 @@ export default async function ClientLayout({ children }: { children: React.React
             <span className="hidden max-w-[140px] truncate text-xs font-medium text-gray-500 sm:block">
               {session.user.name}
             </span>
-            <Link
-              href="/api/auth/signout"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/auth/signin" });
+              }}
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:block">Déconnexion</span>
-            </Link>
+              <button
+                type="submit"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:block">Déconnexion</span>
+              </button>
+            </form>
           </div>
         </div>
       </header>

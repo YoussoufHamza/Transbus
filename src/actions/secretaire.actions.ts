@@ -4,12 +4,18 @@ import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { generateTicketNumber } from "@/lib/utils";
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import type { ApiResponse } from "@/types";
 
 async function getSecretaireSession() {
   const session = await auth();
   if (!session?.user?.id) return null;
   if (!["SECRETAIRE", "AGENT", "ADMIN"].includes(session.user.role as string)) return null;
+  const user = await db.user.findUnique({
+    where: { id: session.user.id as string },
+    select: { isActive: true },
+  });
+  if (!user?.isActive) return null;
   return session;
 }
 
@@ -138,22 +144,31 @@ export async function createReservationBySecretaire(
   }
 
   const existing = await db.reservation.findFirst({
-    where: { tripId: input.tripId, seatId: input.seatId, status: { in: ["CONFIRMED", "PENDING"] } },
+    where: {
+      tripId: input.tripId, seatId: input.seatId,
+      OR: [
+        { status: "CONFIRMED" },
+        { status: "PENDING", expiresAt: { gt: new Date() } },
+        { status: "PENDING", expiresAt: null },
+      ],
+    },
   });
   if (existing) return { success: false, error: "Ce siège est déjà réservé." };
 
   // Find or create a client user for walk-in passengers
-  let clientUser = await db.user.findFirst({
-    where: { phone: input.passengerPhone, role: "CLIENT" },
-  });
+  let clientUser = input.passengerPhone
+    ? await db.user.findFirst({ where: { phone: input.passengerPhone, role: "CLIENT" } })
+    : null;
   if (!clientUser) {
-    const emailFallback = input.passengerEmail ?? `walk-in-${Date.now()}@transbus.td`;
+    const emailFallback = input.passengerEmail ?? `walk-in-${crypto.randomUUID()}@noreply.local`;
+    const tempPassword = crypto.randomBytes(16).toString("hex");
+    const passwordHash = await bcrypt.hash(tempPassword, 10);
     clientUser = await db.user.create({
       data: {
         name: input.passengerName,
         email: emailFallback,
         phone: input.passengerPhone,
-        passwordHash: crypto.randomBytes(16).toString("hex"),
+        passwordHash,
         role: "CLIENT",
         clientProfile: { create: {} },
       },
@@ -176,7 +191,7 @@ export async function createReservationBySecretaire(
       ticket: {
         create: {
           ticketNumber,
-          qrCode: JSON.stringify({ r: crypto.randomBytes(8).toString("hex"), ts: Date.now() }),
+          qrCode: JSON.stringify({ ticket: ticketNumber, trip: input.tripId, seat: input.seatId }),
           status: "ISSUED",
         },
       },

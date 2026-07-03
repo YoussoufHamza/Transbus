@@ -71,18 +71,25 @@ async function confirmAndIssueTicket(
   seatId: string
 ) {
   const ticketNumber = generateTicketNumber();
-  const qrPayload = Buffer.from(
-    JSON.stringify({ ticket: ticketNumber, trip: tripId, seat: seatId })
-  ).toString("base64url");
+  const qrPayload = JSON.stringify({ ticket: ticketNumber, trip: tripId, seat: seatId });
 
-  await db.$transaction([
-    db.reservation.update({ where: { id: reservationId }, data: { status: "CONFIRMED" } }),
-    db.ticket.create({
+  await db.$transaction(async (tx) => {
+    // Only confirm if still PENDING — prevents double-ticket when webhook and callback race
+    const updated = await tx.reservation.updateMany({
+      where: { id: reservationId, status: "PENDING" },
+      data: { status: "CONFIRMED" },
+    });
+    if (updated.count === 0) return; // webhook already handled it
+
+    const existingTicket = await tx.ticket.findUnique({ where: { reservationId } });
+    if (existingTicket) return;
+
+    await tx.ticket.create({
       data: { reservationId, ticketNumber, qrCode: qrPayload, status: "ISSUED" },
-    }),
-    db.payment.update({
+    });
+    await tx.payment.update({
       where: { id: paymentId },
       data: { status: "COMPLETED", paidAt: new Date() },
-    }),
-  ]);
+    });
+  });
 }

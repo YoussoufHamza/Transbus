@@ -39,9 +39,9 @@ export default function AgentVerifierPage() {
     startTransition(async () => {
       const res = await verifyTicket(query);
       if (res.success) {
-        setResult(res.data);
+        setResult(res.data ?? null);
       } else {
-        setError(res.error);
+        setError(res.error ?? null);
       }
     });
   }
@@ -55,7 +55,7 @@ export default function AgentVerifierPage() {
         setResult((prev) => prev ? { ...prev, ticketStatus: "VALIDATED", validatedAt: new Date() } : prev);
         setValidationMsg("Ticket validé avec succès !");
       } else {
-        setValidationMsg(res.error);
+        setValidationMsg(res.error ?? null);
       }
     });
   }

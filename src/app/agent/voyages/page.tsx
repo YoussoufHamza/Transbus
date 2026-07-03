@@ -22,7 +22,7 @@ export default async function AgentVoyagesPage({ searchParams }: Props) {
   let trips: PublicTrip[] = [];
   if (hasSearch) {
     const result = await getPublicTrips({ origin, destination, date });
-    if (result.success) trips = result.data;
+    if (result.success) trips = result.data ?? [];
   }
 
   const today = new Date().toISOString().split("T")[0];

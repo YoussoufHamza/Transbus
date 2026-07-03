@@ -56,7 +56,7 @@ export function SeatMap({ seats, reserved, total }: Props) {
       if (!rowMap.has(rowLabel)) rowMap.set(rowLabel, []);
       rowMap.get(rowLabel)!.push(seat);
     }
-    for (const [label, rowSeats] of rowMap.entries()) {
+    for (const [label, rowSeats] of Array.from(rowMap.entries())) {
       const rs = [...rowSeats].sort((a, b) => {
         const na = parseInt(a.seatNumber.replace(/\D/g, ""), 10) || 0;
         const nb = parseInt(b.seatNumber.replace(/\D/g, ""), 10) || 0;

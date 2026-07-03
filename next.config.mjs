@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // FedaPay uses CommonJS require() — keep it server-only to avoid bundling issues
+  serverExternalPackages: ["fedapay"],
+
   images: {
     remotePatterns: [],
   },
@@ -22,7 +25,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob:",
               "font-src 'self'",
-              "connect-src 'self'",
+              "connect-src 'self' https://api.fedapay.com https://sandbox.fedapay.com",
               "frame-ancestors 'none'",
             ].join("; "),
           },
